@@ -1,4 +1,4 @@
-# FloodNet MobileNet: Real-Time and Edge-Efficient UAV Segmentation
+# FloodNet MobileNet: Real-Time and Efficient UAV Segmentation on Edge Devices
 
 [![Paper](https://img.shields.io/badge/IEEE%20Big%20Data-Paper-00629B?logo=ieee)](https://doi.org/10.1109/BigData52589.2021.9671314)
 [![Python](https://img.shields.io/badge/Python-3.9%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
