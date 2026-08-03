@@ -5,11 +5,13 @@
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.0%2B-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-Reusable PyTorch implementations of two lightweight semantic-segmentation models for post-flood UAV imagery:
+UMBV2 and UMBV3 follow a lightweight **U-Net encoder–decoder architecture**. The encoder extracts hierarchical features at multiple spatial resolutions, while the decoder progressively upsamples these features to generate a full-resolution semantic-segmentation map. Skip connections transfer features from the encoder stages to the corresponding decoder stages, helping preserve spatial details and object boundaries.
 
-- **UMBV2:** U-Net decoder with a MobileNetV2 encoder
-- **UMBV3:** U-Net decoder with a MobileNetV3-Small encoder
+- **UMBV2** uses MobileNetV2 inverted residual MBConv blocks with depthwise-separable convolutions.
+- **UMBV3** uses MobileNetV3-Small MBConv blocks with squeeze-and-excitation attention and hardware-aware activation functions.
+- Features extracted at approximately **1/2, 1/4, 1/8, and 1/16** of the input resolution support multiscale reconstruction in the U-Net decoder.
 
+These lightweight blocks reduce parameters and computation compared with conventional convolutions, making the architectures promising for further optimization and deployment on UAV and edge platforms.
 The models were introduced in:
 
 > **Comparative Study Between Real-Time and Non-Real-Time Segmentation Models on Flooding Events**  
@@ -19,6 +21,14 @@ The models were introduced in:
 
 > [!NOTE]
 > This repository is a clean reimplementation based on the published paper. It is not an archival copy of the original training environment. Exact reproduction of the published results may depend on the original dataset split, preprocessing, initialization, software versions, and hardware.
+
+## Model architecture
+
+<p align="center">
+  <img src="assets/test13.png"
+       width="850"
+       alt="U-Net architecture with MobileNetV2, MobileNetV3, or EfficientNet encoders and MBConv blocks">
+</p>
 
 ## Highlights
 
