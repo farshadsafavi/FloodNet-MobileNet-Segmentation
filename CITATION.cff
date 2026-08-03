@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this MobileNetV2/V3 code, please cite the 2021 paper below."
+title: "FloodNet MobileNetV2/V3 Segmentation"
+type: software
+authors:
+  - family-names: Safavi
+    given-names: Farshad
+repository-code: "https://github.com/farshadsafavi/FloodNet-MobileNet-Segmentation"
+preferred-citation:
+  type: conference-paper
+  title: "Comparative Study Between Real-Time and Non-Real-Time Segmentation Models on Flooding Events"
+  authors:
+    - family-names: Safavi
+      given-names: Farshad
+    - family-names: Chowdhury
+      given-names: Tashnim
+    - family-names: Rahnemoonfar
+      given-names: Maryam
+  collection-title: "2021 IEEE International Conference on Big Data (Big Data)"
+  year: 2021
+  doi: "10.1109/BigData52589.2021.9671314"
