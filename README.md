@@ -1,51 +1,160 @@
-# FloodNet MobileNetV2/V3 Segmentation
+# FloodNet MobileNet: Real-Time and Edge-Efficient UAV Segmentation
 
-Reusable PyTorch reimplementations of the two real-time semantic-segmentation configurations introduced in our 2021 IEEE Big Data paper:
+[![Paper](https://img.shields.io/badge/IEEE%20Big%20Data-Paper-00629B?logo=ieee)](https://doi.org/10.1109/BigData52589.2021.9671314)
+[![Python](https://img.shields.io/badge/Python-3.9%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![PyTorch](https://img.shields.io/badge/PyTorch-2.0%2B-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/)
+[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-> F. Safavi, T. Chowdhury, and M. Rahnemoonfar, “Comparative Study Between Real-Time and Non-Real-Time Segmentation Models on Flooding Events,” *2021 IEEE International Conference on Big Data (Big Data)*, 2021. https://doi.org/10.1109/BigData52589.2021.9671314
+Reusable PyTorch implementations of two lightweight semantic-segmentation models for post-flood UAV imagery:
 
 - **UMBV2:** U-Net decoder with a MobileNetV2 encoder
 - **UMBV3:** U-Net decoder with a MobileNetV3-Small encoder
 
-This is a clean **reimplementation based on the paper**, not an archival copy of the original training code. Exact reproduction of published numbers may depend on the original software versions, split, preprocessing, initialization, and hardware.
+The models were introduced in:
 
-The UMBV2 and UMBV3 models were also included in our larger 2023 benchmark of real-time segmentation networks. That study additionally evaluates SegFormer and other real-time architectures. The companion SegFormer repository is:
+> **Comparative Study Between Real-Time and Non-Real-Time Segmentation Models on Flooding Events**  
+> Farshad Safavi, Tashnim Chowdhury, and Maryam Rahnemoonfar  
+> *2021 IEEE International Conference on Big Data*, 2021  
+> [Read the paper](https://doi.org/10.1109/BigData52589.2021.9671314) · [Citation](#citation)
 
-> [FloodNet-SegFormer-RealTime](https://github.com/farshadsafavi/FloodNet-SegFormer-RealTime)
+> [!NOTE]
+> This repository is a clean reimplementation based on the published paper. It is not an archival copy of the original training environment. Exact reproduction of the published results may depend on the original dataset split, preprocessing, initialization, software versions, and hardware.
 
-## Installation
+## Highlights
 
-```bash
-pip install -r requirements.txt
-```
+- Provides U-Net implementations with **MobileNetV2** and **MobileNetV3-Small** encoders.
+- Supports training, validation, checkpointing, and dataset-level segmentation metrics.
+- Saves the experimental configuration, dataset split, training history, and best validation checkpoint.
+- Includes a compact [quick-start notebook](mobilenet_quickstart.ipynb).
+- Uses lightweight encoders intended for efficient real-time semantic segmentation.
+- UMBV3’s compact architecture makes it a promising candidate for further optimization and deployment on resource-constrained UAV and edge platforms.
 
-Download FloodNet separately and arrange the semantic-segmentation images and labels as follows:
+## FloodNet dataset
+
+This implementation uses **FloodNet**, a high-resolution UAV imagery dataset collected after Hurricane Harvey for post-flood scene understanding.
+
+The semantic-segmentation annotations contain **nine object classes plus background**, represented by ten label IDs:
+
+| ID | Class | ID | Class |
+|---:|---|---:|---|
+| 0 | Background | 5 | Water |
+| 1 | Flooded building | 6 | Tree |
+| 2 | Non-flooded building | 7 | Vehicle |
+| 3 | Flooded road | 8 | Pool |
+| 4 | Non-flooded road | 9 | Grass |
+
+The dataset is not redistributed in this repository. Download it from the [official FloodNet repository](https://github.com/BinaLab/FloodNet-Supervised_v1.0).
+
+Organize the semantic-segmentation images and masks as follows:
 
 ```text
 FloodNet/
 ├── images/
-│   └── 0001.jpg
+│   ├── 0001.jpg
+│   └── ...
 └── masks/
-    └── 0001_lab.png
+    ├── 0001_lab.png
+    └── ...
 ```
 
-The code expects integer masks with class IDs 0–9. Masks are resized with nearest-neighbor interpolation.
+The implementation expects integer masks with class IDs from 0 to 9. Masks are resized using nearest-neighbor interpolation to preserve their class labels.
+
+## Published model comparison
+
+The following results were reported in the 2021 paper. They are provided as reference benchmarks and are **not presented as newly reproduced results from this cleaned implementation**.
+
+| Model | mIoU ↑ | Parameters ↓ | MACs ↓ | Inference time ↓ |
+|---|---:|---:|---:|---:|
+| UMBV2 | 55.9% | 6.63M | 26.2G | **9.91 ms** |
+| **UMBV3** | **59.3%** | **2.88M** | **19.2G** | 9.94 ms |
+
+Compared with UMBV2, UMBV3:
+
+- Improved mIoU by **3.4 percentage points**
+- Reduced the parameter count by approximately **56.6%**
+- Reduced MACs by approximately **26.7%**
+- Maintained nearly identical inference latency
+
+UMBV3 therefore provides the stronger accuracy–efficiency balance of the two lightweight models.
+
+> **Evaluation note:** The reported inference times were measured on an NVIDIA GeForce RTX 3090. Performance on embedded devices and onboard UAV computers will depend on the hardware, inference framework, precision, input resolution, and model optimization. Edge-device performance has not been established by these measurements alone.
+
+## Installation
+
+Clone the repository and create a Python environment:
+
+```bash
+git clone https://github.com/farshadsafavi/FloodNet-MobileNet-Segmentation.git
+cd FloodNet-MobileNet-Segmentation
+
+python -m venv .venv
+source .venv/bin/activate  # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+```
 
 ## Training
 
-```bash
-# MobileNetV2 + U-Net
-python floodnet_mobilenet.py --image-dir /path/to/images --mask-dir /path/to/masks \
-  --architecture umbv2 --output-dir outputs/umbv2
+Train UMBV2:
 
-# MobileNetV3-Small + U-Net
-python floodnet_mobilenet.py --image-dir /path/to/images --mask-dir /path/to/masks \
-  --architecture umbv3 --output-dir outputs/umbv3
+```bash
+python floodnet_mobilenet.py \
+  --image-dir /path/to/FloodNet/images \
+  --mask-dir /path/to/FloodNet/masks \
+  --architecture umbv2 \
+  --output-dir outputs/umbv2
 ```
 
-Each run saves `config.json`, `split.json`, `history.json`, and the best validation checkpoint (`best.pt`). See `mobilenet_quickstart.ipynb` for a concise Python example.
+Train UMBV3:
+
+```bash
+python floodnet_mobilenet.py \
+  --image-dir /path/to/FloodNet/images \
+  --mask-dir /path/to/FloodNet/masks \
+  --architecture umbv3 \
+  --output-dir outputs/umbv3
+```
+
+Run the following command to view all available options:
+
+```bash
+python floodnet_mobilenet.py --help
+```
+
+Each experiment saves:
+
+```text
+output-directory/
+├── best.pt
+├── config.json
+├── history.json
+└── split.json
+```
+
+## Quick-start notebook
+
+The [MobileNet quick-start notebook](mobilenet_quickstart.ipynb) provides a concise interactive example for understanding and adapting the models before launching a complete experiment.
+
+## Repository structure
+
+```text
+FloodNet-MobileNet-Segmentation/
+├── CITATION.cff
+├── LICENSE
+├── README.md
+├── floodnet_mobilenet.py
+├── mobilenet_quickstart.ipynb
+└── requirements.txt
+```
+
+## Companion repository
+
+The SegFormer models evaluated in the extended 2023 real-time benchmark are available in:
+
+> [FloodNet-SegFormer-RealTime](https://github.com/farshadsafavi/FloodNet-SegFormer-RealTime)
 
 ## Citation
+
+If you use the MobileNetV2 or MobileNetV3 implementation, please cite the 2021 paper:
 
 ```bibtex
 @inproceedings{safavi2021comparative,
@@ -57,18 +166,30 @@ Each run saves `config.json`, `split.json`, `history.json`, and the best validat
 }
 ```
 
-The same MobileNet models also appear in the extended real-time benchmark:
+The models were also included in the extended 2023 benchmark:
 
 ```bibtex
 @article{safavi2023comparative,
   author  = {Farshad Safavi and Maryam Rahnemoonfar},
   title   = {Comparative Study of Real-Time Semantic Segmentation Networks in Aerial Images During Flooding Events},
   journal = {IEEE Journal of Selected Topics in Applied Earth Observations and Remote Sensing},
+  volume  = {16},
+  pages   = {15--31},
   year    = {2023},
   doi     = {10.1109/JSTARS.2022.3219724}
 }
 ```
 
-If you use only the MobileNetV2/V3 implementation, cite the 2021 paper. If you use this code as part of the wider real-time model comparison, cite both papers.
+If you use the FloodNet dataset, please also cite its original publication:
 
-Before publishing, choose a repository license.
+GitHub also provides a **Cite this repository** option using [CITATION.cff](CITATION.cff).
+
+## Acknowledgments
+
+This repository uses the **FloodNet dataset**. The dataset and usage instructions are available from the [official FloodNet repository](https://github.com/BinaLab/FloodNet-Supervised_v1.0).
+
+## License
+
+The source code in this repository is available under the [MIT License](LICENSE).
+
+The FloodNet dataset, published papers, pretrained weights, and third-party components remain subject to their respective licenses and terms of use.
