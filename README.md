@@ -29,6 +29,18 @@ The models were introduced in:
 - Uses lightweight encoders intended for efficient real-time semantic segmentation.
 - UMBV3’s compact architecture makes it a promising candidate for further optimization and deployment on resource-constrained UAV and edge platforms.
 
+## Real-time segmentation demo
+
+<p align="center">
+  <b>UMBV3 semantic-segmentation prediction on post-flood UAV footage</b>
+</p>
+
+<p align="center">
+  <img src="assets/video_mobilenetv3.gif"
+       width="600"
+       alt="UMBV3 semantic-segmentation prediction on post-flood UAV footage">
+</p>
+
 ## FloodNet dataset
 
 This implementation uses **FloodNet**, a high-resolution UAV imagery dataset collected after Hurricane Harvey for post-flood scene understanding.
